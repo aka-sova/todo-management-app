@@ -275,10 +275,26 @@ function AddTaskModal({ onClose, onAdd }) {
   );
 }
 
+const STORAGE_KEY = "todo_app_tasks";
+
+function loadTasks() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      return JSON.parse(saved).map(t => ({ ...t, createdAt: new Date(t.createdAt) }));
+    }
+  } catch {}
+  return INITIAL_TASKS;
+}
+
 export default function App() {
-  const [tasks, setTasks] = useState(INITIAL_TASKS);
+  const [tasks, setTasks] = useState(loadTasks);
   const [showModal, setShowModal] = useState(false);
   const [activeTab, setActiveTab] = useState("active");
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  }, [tasks]);
 
   const activeTasks = tasks.filter(t => !t.finished);
   const finishedTasks = tasks.filter(t => t.finished);
